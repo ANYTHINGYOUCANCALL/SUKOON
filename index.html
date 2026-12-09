@@ -1,0 +1,835 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUKOON - Smart Rooftop Cooling System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+        }
+
+        body {
+            background: #0a0f1a;
+            color: #e8edf5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 24px 32px;
+            border-bottom: 1px solid #1e2a3a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(180deg, #0f1724 0%, #0a0f1a 100%);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #00d4aa 0%, #0099cc 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #05101a;
+            box-shadow: 0 4px 24px rgba(0, 212, 170, 0.3);
+        }
+
+        .brand-text h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 0%, #a0c4e8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-text span {
+            font-size: 0.75rem;
+            color: #5a7a9a;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .mode-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .mode-badge.auto {
+            background: rgba(0, 212, 170, 0.15);
+            color: #00d4aa;
+            border: 1px solid rgba(0, 212, 170, 0.3);
+        }
+
+        .mode-badge.manual {
+            background: rgba(255, 180, 0, 0.15);
+            color: #ffb400;
+            border: 1px solid rgba(255, 180, 0, 0.3);
+        }
+
+        .demo-indicator {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: rgba(255, 68, 102, 0.15);
+            color: #ff4466;
+            border: 1px solid rgba(255, 68, 102, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 32px;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .temp-cards {
+            grid-column: span 4;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .temp-card {
+            background: linear-gradient(145deg, #111a2e 0%, #0d1426 100%);
+            border: 1px solid #1e2a3a;
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .temp-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+            border-color: #2a3f5a;
+        }
+
+        .temp-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent);
+        }
+
+        .temp-card.indoor::before { --accent: #00d4aa; }
+        .temp-card.outdoor::before { --accent: #ff6b4a; }
+        .temp-card.roof::before { --accent: #ffb400; }
+
+        .temp-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .temp-card-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #5a7a9a;
+        }
+
+        .temp-card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .temp-card-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--accent);
+        }
+
+        .temp-value {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.03em;
+        }
+
+        .temp-unit {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #5a7a9a;
+            margin-left: 4px;
+        }
+
+        .temp-trend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 16px;
+            font-size: 0.85rem;
+        }
+
+        .temp-trend.up { color: #ff6b4a; }
+        .temp-trend.down { color: #00d4aa; }
+        .temp-trend.stable { color: #ffb400; }
+
+        .cross-section {
+            grid-column: span 8;
+            background: linear-gradient(145deg, #111a2e 0%, #0d1426 100%);
+            border: 1px solid #1e2a3a;
+            border-radius: 16px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cross-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #1e2a3a;
+        }
+
+        .cross-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .cross-section-legend {
+            display: flex;
+            gap: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: #8a9bb8;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .legend-color.reflective { background: linear-gradient(135deg, #e8f4fd 0%, #a8d0e8 100%); }
+        .legend-color.airgap { background: linear-gradient(135deg, #cce8f5 0%, #8ab4d4 100%); }
+        .legend-color.insulation { background: linear-gradient(135deg, #f5e6cc 0%, #e8d4b8 100%); }
+
+        .roof-cross-section {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .roof-layers {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .roof-layer {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .layer-reflective {
+            height: 40px;
+            background: linear-gradient(180deg, #e8f4fd 0%, #b8d8f0 50%, #e8f4fd 100%);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .layer-reflective::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .layer-reflective .layer-label {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1a3a5c;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .layer-airgap {
+            height: 80px;
+            background: linear-gradient(180deg, #cce8f5 0%, #a8d4e8 50%, #cce8f5 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .airflow-arrows {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .airflow-arrow {
+            width: 32px;
+            height: 32px;
+            position: relative;
+        }
+
+        .airflow-arrow svg {
+            width: 100%;
+            height: 100%;
+            stroke: #2a6b8a;
+            stroke-width: 2.5;
+            fill: none;
+            animation: airflowMove 2s ease-in-out infinite;
+        }
+
+        .airflow-arrow:nth-child(2) svg { animation-delay: 0.5s; }
+        .airflow-arrow:nth-child(3) svg { animation-delay: 1s; }
+        .airflow-arrow:nth-child(4) svg { animation-delay: 1.5s; }
+
+        @keyframes airflowMove {
+            0% { transform: translateX(-20px); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateX(20px); opacity: 0; }
+        }
+
+        .layer-airgap .layer-label {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1a4a6c;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .layer-insulation {
+            height: 60px;
+            background: linear-gradient(180deg, #f5e6cc 0%, #e8d4b8 50%, #f5e6cc 100%);
+            border-radius: 0 0 4px 4px;
+            position: relative;
+        }
+
+        .layer-insulation .layer-label {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #7a5c1a;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .ventilation-controls {
+            grid-column: span 4;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .control-card {
+            background: linear-gradient(145deg, #111a2e 0%, #0d1426 100%);
+            border: 1px solid #1e2a3a;
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .control-card-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #e8edf5;
+        }
+
+        .vent-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid #1e2a3a;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .vent-toggle:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: #2a3f5a;
+        }
+
+        .vent-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .vent-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .vent-status {
+            font-size: 0.75rem;
+            color: #8a9bb8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .vent-status.open { color: #00d4aa; }
+        .vent-status.closed { color: #ff6b4a; }
+
+        .toggle-switch {
+            position: relative;
+            width: 56px;
+            height: 30px;
+            background: #1e2a3a;
+            border-radius: 15px;
+            border: 1px solid #2a3f5a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: #00d4aa;
+            border-color: #00d4aa;
+        }
+
+        .toggle-switch::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 24px;
+            height: 24px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(26px);
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #1e2a3a;
+            background: rgba(255, 255, 255, 0.03);
+            color: #8a9bb8;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: #2a3f5a;
+            color: #e8edf5;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #00d4aa 0%, #0099cc 100%);
+            border-color: transparent;
+            color: #05101a;
+        }
+
+        .system-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid #1e2a3a;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00d4aa;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: #5a7a9a;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            .temp-cards, .cross-section, .ventilation-controls {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="brand">
+            <div class="brand-logo">S</div>
+            <div class="brand-text">
+                <h1>SUKOON</h1>
+                <span>Smart Rooftop Cooling</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="mode-badge auto" id="modeBadge">Auto</div>
+            <div class="demo-indicator">Demo Mode</div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="temp-cards">
+            <div class="temp-card indoor">
+                <div class="temp-card-header">
+                    <span class="temp-card-label">Indoor</span>
+                    <div class="temp-card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="temp-value" id="indoorTemp">24<span class="temp-unit">°C</span></div>
+                <div class="temp-trend down" id="indoorTrend">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+                    <span>-0.5°C/hr</span>
+                </div>
+            </div>
+
+            <div class="temp-card outdoor">
+                <div class="temp-card-header">
+                    <span class="temp-card-label">Outdoor</span>
+                    <div class="temp-card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"/>
+                            <line x1="12" y1="1" x2="12" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="23"/>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                            <line x1="1" y1="12" x2="3" y2="12"/>
+                            <line x1="21" y1="12" x2="23" y2="12"/>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="temp-value" id="outdoorTemp">38<span class="temp-unit">°C</span></div>
+                <div class="temp-trend up" id="outdoorTrend">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                    <span>+1.2°C/hr</span>
+                </div>
+            </div>
+
+            <div class="temp-card roof">
+                <div class="temp-card-header">
+                    <span class="temp-card-label">Roof Surface</span>
+                    <div class="temp-card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <path d="M9 22V12h6v10"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="temp-value" id="roofTemp">52<span class="temp-unit">°C</span></div>
+                <div class="temp-trend stable" id="roofTrend">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Stable</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="cross-section">
+            <div class="cross-section-header">
+                <h2 class="cross-section-title">Roof Cross-Section</h2>
+                <div class="cross-section-legend">
+                    <div class="legend-item">
+                        <div class="legend-color reflective"></div>
+                        <span>Reflective Layer</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color airgap"></div>
+                        <span>Air Gap</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color insulation"></div>
+                        <span>Insulation</span>
+                    </div>
+                </div>
+            </div>
+            <div class="roof-cross-section">
+                <div class="roof-layers">
+                    <div class="roof-layer layer-reflective">
+                        <span class="layer-label">Reflective Coating</span>
+                    </div>
+                    <div class="roof-layer layer-airgap">
+                        <span class="layer-label">Ventilated Air Gap</span>
+                        <div class="airflow-arrows">
+                            <div class="airflow-arrow">
+                                <svg viewBox="0 0 32 32"><path d="M16 28 L16 4 M10 10 L16 4 L22 10"/></svg>
+                            </div>
+                            <div class="airflow-arrow">
+                                <svg viewBox="0 0 32 32"><path d="M16 28 L16 4 M10 10 L16 4 L22 10"/></svg>
+                            </div>
+                            <div class="airflow-arrow">
+                                <svg viewBox="0 0 32 32"><path d="M16 28 L16 4 M10 10 L16 4 L22 10"/></svg>
+                            </div>
+                            <div class="airflow-arrow">
+                                <svg viewBox="0 0 32 32"><path d="M16 28 L16 4 M10 10 L16 4 L22 10"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="roof-layer layer-insulation">
+                        <span class="layer-label">Insulation Board</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ventilation-controls">
+            <div class="control-card">
+                <h3 class="control-card-title">Ventilation Vents</h3>
+                <div class="vent-toggle" data-vent="north">
+                    <div class="vent-info">
+                        <span class="vent-name">North Vent</span>
+                        <span class="vent-status closed" id="northStatus">Closed</span>
+                    </div>
+                    <div class="toggle-switch" id="northToggle"></div>
+                </div>
+                <div class="vent-toggle" data-vent="south">
+                    <div class="vent-info">
+                        <span class="vent-name">South Vent</span>
+                        <span class="vent-status closed" id="southStatus">Closed</span>
+                    </div>
+                    <div class="toggle-switch" id="southToggle"></div>
+                </div>
+                <div class="vent-toggle" data-vent="east">
+                    <div class="vent-info">
+                        <span class="vent-name">East Vent</span>
+                        <span class="vent-status closed" id="eastStatus">Closed</span>
+                    </div>
+                    <div class="toggle-switch" id="eastToggle"></div>
+                </div>
+                <div class="vent-toggle" data-vent="west">
+                    <div class="vent-info">
+                        <span class="vent-name">West Vent</span>
+                        <span class="vent-status closed" id="westStatus">Closed</span>
+                    </div>
+                    <div class="toggle-switch" id="westToggle"></div>
+                </div>
+            </div>
+
+            <div class="control-card">
+                <h3 class="control-card-title">Operation Mode</h3>
+                <div class="mode-selector">
+                    <button class="mode-btn active" data-mode="auto" id="autoBtn">Auto</button>
+                    <button class="mode-btn" data-mode="manual" id="manualBtn">Manual</button>
+                </div>
+                <div class="system-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="energySaved">0%</div>
+                        <div class="stat-label">Energy Saved</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="coolingPower">0W</div>
+                        <div class="stat-label">Cooling Power</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function() {
+            const vents = {
+                north: { toggle: document.getElementById('northToggle'), status: document.getElementById('northStatus'), open: false },
+                south: { toggle: document.getElementById('southToggle'), status: document.getElementById('southStatus'), open: false },
+                east:  { toggle: document.getElementById('eastToggle'),  status: document.getElementById('eastStatus'),  open: false },
+                west:  { toggle: document.getElementById('westToggle'),  status: document.getElementById('westStatus'),  open: false }
+            };
+
+            let currentMode = 'auto';
+            let simulationInterval = null;
+            let temps = { indoor: 24, outdoor: 38, roof: 52 };
+
+            function updateVentUI(ventId) {
+                const v = vents[ventId];
+                v.toggle.classList.toggle('active', v.open);
+                v.status.textContent = v.open ? 'Open' : 'Closed';
+                v.status.className = 'vent-status ' + (v.open ? 'open' : 'closed');
+            }
+
+            function toggleVent(ventId) {
+                if (currentMode !== 'manual') return;
+                vents[ventId].open = !vents[ventId].open;
+                updateVentUI(ventId);
+                updateStats();
+            }
+
+            function setMode(mode) {
+                currentMode = mode;
+                document.getElementById('autoBtn').classList.toggle('active', mode === 'auto');
+                document.getElementById('manualBtn').classList.toggle('active', mode === 'manual');
+                document.getElementById('modeBadge').textContent = mode === 'auto' ? 'Auto' : 'Manual';
+                document.getElementById('modeBadge').className = 'mode-badge ' + (mode === 'auto' ? 'auto' : 'manual');
+                
+                if (mode === 'auto') {
+                    startAutoSimulation();
+                } else {
+                    stopAutoSimulation();
+                }
+            }
+
+            function startAutoSimulation() {
+                stopAutoSimulation();
+                simulationInterval = setInterval(simulateAuto, 3000);
+            }
+
+            function stopAutoSimulation() {
+                if (simulationInterval) clearInterval(simulationInterval);
+                simulationInterval = null;
+            }
+
+            function simulateAuto() {
+                const delta = temps.outdoor - temps.indoor;
+                const shouldVent = delta > 5 && temps.roof > 40;
+                
+                Object.keys(vents).forEach(v => {
+                    vents[v].open = shouldVent && Math.random() > 0.3;
+                    updateVentUI(v);
+                });
+
+                if (shouldVent) {
+                    temps.indoor = Math.max(20, temps.indoor - 0.3);
+                    temps.roof = Math.max(35, temps.roof - 0.8);
+                } else {
+                    temps.indoor = Math.min(30, temps.indoor + 0.15);
+                    temps.roof = Math.min(65, temps.roof + 0.4);
+                }
+                temps.outdoor = Math.min(45, Math.max(25, temps.outdoor + (Math.random() - 0.5) * 0.5));
+                
+                updateTemperatures();
+                updateStats();
+            }
+
+            function updateTemperatures() {
+                document.getElementById('indoorTemp').innerHTML = Math.round(temps.indoor) + '<span class="temp-unit">°C</span>';
+                document.getElementById('outdoorTemp').innerHTML = Math.round(temps.outdoor) + '<span class="temp-unit">°C</span>';
+                document.getElementById('roofTemp').innerHTML = Math.round(temps.roof) + '<span class="temp-unit">°C</span>';
+            }
+
+            function updateStats() {
+                const openCount = Object.values(vents).filter(v => v.open).length;
+                const energySaved = Math.round((openCount / 4) * 40 + (currentMode === 'auto' ? 20 : 0));
+                const coolingPower = openCount * 180 + (currentMode === 'auto' ? 120 : 0);
+                
+                document.getElementById('energySaved').textContent = energySaved + '%';
+                document.getElementById('coolingPower').textContent = coolingPower + 'W';
+            }
+
+            Object.keys(vents).forEach(id => {
+                vents[id].toggle.addEventListener('click', () => toggleVent(id));
+            });
+
+            document.getElementById('autoBtn').addEventListener('click', () => setMode('auto'));
+            document.getElementById('manualBtn').addEventListener('click', () => setMode('manual'));
+
+            startAutoSimulation();
+            updateStats();
+        })();
+    </script>
+</body>
+</html>
